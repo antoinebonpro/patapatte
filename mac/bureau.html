@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent;overflow:hidden}canvas{position:fixed;inset:0;width:100vw;height:100vh}</style></head>
+<body><canvas id="s"></canvas><script src="moteur.js"></script><script>
+const PP = Patapatte, etat = { variante: PP.VARIANTES[0], taille: 1, mode: 'suit', trainee: 'aucune', bande: 1, son: false, pelote: false };
+const scene = new PP.Scene(document.getElementById('s'), etat);
+addEventListener('resize', () => scene.taille());
+const dire = m => webkit.messageHandlers.app.postMessage(m);
+function appliquer() { etat.pelote = false; scene.regler(etat); dire({ code: PP.coder(etat), etat: { ...etat, id: etat.variante.id, accessoire: etat.variante.accessoire } }); }
+// Appelée par le menu de l'appli
+function choisir(cle, val) {
+  if (cle === 'variante') { etat.variante = { ...PP.VARIANTES.find(v => v.id === val) }; scene.faire('cri'); }
+  else if (cle === 'accessoire') etat.variante = { ...etat.variante, accessoire: val };
+  else etat[cle] = val;
+  appliquer();
+}
+function charger(code) { const r = PP.decoder(code); if (!r || !r.variante) return false; Object.assign(etat, r); appliquer(); return true; }
+dire({ catalogue: { variante: PP.VARIANTES.map(v => [v.id, v.nom + ' (' + PP.ESPECES[v.espece].nom.toLowerCase() + ')']), accessoire: Object.entries(PP.ACCESSOIRES), trainee: Object.entries(PP.TRAINEES) } });
+appliquer();
+</script></body></html>
